@@ -1,0 +1,6 @@
+*.csv -text
+*.html -text
+*.npy binary
+*.zip binary
+*.py text eol=lf
+*.md text eol=lf
