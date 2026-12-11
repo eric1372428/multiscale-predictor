@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine-scale weights in one window · Grid 273</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4fa;color:#172744;font:16px/1.4 "Segoe UI",Arial,sans-serif}main{max-width:1220px;margin:auto;padding:clamp(20px,4vw,54px)}header,.line,.case,.key,.meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #c8d3e3;padding-bottom:15px}header strong{font-size:17px;letter-spacing:.08em}.type{color:#4b6380;font-weight:500;letter-spacing:0}button,select,input{font:inherit}button,select{color:#193658;background:#fff;border:1px solid #aebed1;border-radius:5px;padding:7px 12px;cursor:pointer}button:hover,select:hover{border-color:#3a58b9}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7793e5;outline-offset:3px}h1{font-weight:700;font-size:clamp(28px,3.8vw,47px);letter-spacing:-.035em;margin:24px 0 8px}.case{color:#50627b;font-size:17px;margin-bottom:18px}.case strong{color:#23385b}.board{background:white;padding:clamp(16px,2.5vw,32px);border:1px solid #d8e0ec;border-radius:12px}.line{justify-content:space-between}.key{font-size:15px;color:#44546b}.key span:before{content:"";display:inline-block;width:26px;height:3px;background:#b72d3e;vertical-align:middle;margin-right:7px}.key span+span:before{background:#2c52bb}.metric{font-size:16px;color:#53647e}.metric b{font-size:24px;color:#1b2d4c;margin-left:7px;font-variant-numeric:tabular-nums}svg{display:block;width:100%;height:auto;margin:13px 0 3px;overflow:visible}svg circle{stroke:white;stroke-width:1}.meta{justify-content:space-between;font-size:14px;color:#65758b}.formula{font-size:clamp(16px,1.8vw,23px);padding:15px 0;margin-top:12px;border-top:1px solid #e0e6f1;font-variant-numeric:tabular-nums}.formula b{color:#274fbc}.formula sub{font-size:.65em}.controls{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding-top:10px}.controls label{font-weight:600}.adjust input{display:block;width:100%;accent-color:#2c52bb;cursor:pointer}.adjust output{font-size:24px;font-weight:650;color:#254dae;font-variant-numeric:tabular-nums}.foot{color:#53647e;margin:17px 0 0;font-size:15px}.limits{display:flex;justify-content:space-between;font-size:12px;color:#6a7790}@media(max-width:700px){main{padding:14px}.controls{grid-template-columns:1fr}.line{gap:4px}.board{padding:14px}.case{gap:5px;font-size:14px}.controls button{justify-self:start}}
+ .controls{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}.adjust output{display:block}.adjust small,.reset span{color:#596b84;font-size:13px}.reset{margin-top:14px}.adjust input{margin:9px 0} </style>
+<main><header><strong>GRID 273 <span class="type">/ Multiscale forecast</span></strong><button id="fs">Full screen</button></header>
+<h1>Fine-scale weights in one window</h1><div class="case"><strong id="grid"></strong><span id="when"></span><span>18 five-minute backtest points</span></div>
+<section class="board"><div class="line"><div class="key"><span>Actual</span><span>Forecast</span></div><div class="metric">Window MAE <b id="mae"></b></div></div>
+<svg id="plot" viewBox="0 0 1000 260" role="img" aria-label="Actual traffic and the recalculated forecast across the selected window"></svg><div class="meta"><span id="first"></span><span>Time of day</span><span id="last"></span></div>
+<div id="eq" class="formula"></div><div class="controls" id="sliders"></div><div class="line reset"><span>Weight range 0–0.85</span><button id="restore">Restore fitted weights</button></div></section>
+<p class="foot">All five weights use the same backtest window. Each slider updates the points where its correction is active.</p></main>
+<script>const data={"grid": "Grid_140", "times": ["2024-12-06 00:50:00", "2024-12-06 00:55:00", "2024-12-06 01:00:00", "2024-12-06 01:05:00", "2024-12-06 01:10:00", "2024-12-06 01:15:00", "2024-12-06 01:20:00", "2024-12-06 01:25:00", "2024-12-06 01:30:00", "2024-12-06 01:35:00", "2024-12-06 01:40:00", "2024-12-06 01:45:00", "2024-12-06 01:50:00", "2024-12-06 01:55:00", "2024-12-06 02:00:00", "2024-12-06 02:05:00", "2024-12-06 02:10:00", "2024-12-06 02:15:00"], "b": [173154.2254201051, 164093.83173486035, 153980.95768665796, 146739.51362606674, 137825.04138442755, 134948.03427891035, 126047.30364602471, 91959.01313026968, 70931.00551863512, 66934.5976391007, 58620.56963176537, 47033.12483485795, 35303.404355281345, 23520.68148895683, 11244.442759285801, 11244.442759285801, 9562.786689659393, 9562.786689659393], "y": [254822.0, 246871.0, 379464.0, 310700.0, 369411.0, 380454.0, 144841.0, 133187.0, 86848.0, 76820.0, 63924.0, 73484.0, 115456.0, 102925.0, 166349.0, 90629.0, 60737.0, 101616.0], "p": [172586.02634641665, 163616.4339738159, 153556.9447564803, 146765.7308684385, 137881.66026914777, 135424.7721030453, 127011.49955131815, 97459.7619836675, 74130.04372138134, 70521.34505648223, 61861.35712113055, 51957.27731251646, 39845.93529165705, 28734.501889256215, 12841.090540344343, 12379.762167807196, 10401.767841432655, 10401.767841432655], "terms": [[-0.0, 0.0, 0.0, 0.0, -3713.2254201050964], [-0.0, 0.0, 0.0, 0.0, -3119.831734860345], [-0.0, 0.0, 0.0, 0.0, -2770.957686657959], [-0.0, 0.0, 0.0, 131.48637393326499, 0.0], [-0.0, 0.0, 0.0, 283.9586155724537, 0.0], [-0.0, 0.0, 0.0, 2390.965721089655, 0.0], [-0.0, 0.0, 0.0, 4835.696353975291, 0.0], [-0.0, 0.0, 0.0, 27587.703939080904, 0.0], [-0.0, 0.0, -5207.005518635124, 21279.301655590538, 0.0], [-0.0, 0.0, -2080.597639100699, 20080.37929173021, 0.0], [-0.0, 0.0, -1325.569631765371, 17586.17088952961, 0.0], [-0.0, 3493.8751651420534, 0.0, 14109.937450457384, 0.0], [-0.0, 4023.5956447186545, 0.0, 10591.021306584404, 0.0], [-824.5992336743769, 7056.204446687049, 0.0, 7056.204446687049, 0.0], [-1632.264652876059, 3373.3328277857404, 0.0, 2313.6832637598714, 0.0], [-1632.264652876059, 3373.3328277857404, 0.0, 0.0, 0.0], [-1616.9961300406426, 2868.8360068978177, 0.0, 0.0, 0.0], [-1616.9961300406426, 2868.8360068978177, 0.0, 0.0, 0.0]], "weights": [0.5529806369426035, 0.6041295834023572, 0.20047414092398172, 0.19939132540876017, 0.15302035546022916]};
+const weight=Array.from(data.weights);
+const symbols=['L','U(10k)','D(10k)','U(100k)','D(100k)'];
+const el=id=>document.getElementById(id);
+const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
+const forecast=(row,i)=>Math.max(0,data.b[i]+row.reduce((acc,x,j)=>acc+x*weight[j],0));
+const envelope=data.terms.flatMap((row,i)=>[Math.max(0,data.b[i]+.85*row.reduce((a,x)=>a+Math.min(0,x),0)),Math.max(0,data.b[i]+.85*row.reduce((a,x)=>a+Math.max(0,x),0))]);
+const minimum=Math.min(...envelope,...data.y),maximum=Math.max(...envelope,...data.y);
+const dx=i=>12+976*i/(data.y.length-1),dy=v=>240-218*(v-minimum)/(maximum-minimum);
+function series(id,vals,color){
+ const points=vals.map((v,i)=>dx(i)+','+dy(v)).join(' ');
+ const marks=vals.map((v,i)=>'<circle cx="'+dx(i)+'" cy="'+dy(v)+'" r="4.5" fill="'+color+'"><title>'+data.times[i].slice(11,16)+'  '+fmt(v)+'</title></circle>').join('');
+ return '<g id="'+id+'"><polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+points+'"/>'+marks+'</g>';
+}
+function draw(){
+ const pred=data.terms.map(forecast);el('plot').innerHTML=series('actual',data.y,'#b72d3e')+series('forecast',pred,'#2c52bb');
+ el('mae').textContent=fmt(pred.reduce((a,v,i)=>a+Math.abs(v-data.y[i]),0)/pred.length);
+ el('eq').textContent='ŷ = max(0, B + '+symbols.map((s,j)=>weight[j].toFixed(4)+' '+s).join(' + ')+')';
+ weight.forEach((v,j)=>{el('knob'+j).value=v;el('v'+j).textContent=v.toFixed(4)});
+}
+symbols.forEach((name,j)=>{
+ const div=document.createElement('div');div.className='adjust';
+ const label=document.createElement('label');label.htmlFor='knob'+j;label.textContent='w('+name+') ';
+ const val=document.createElement('output');val.id='v'+j;label.append(val);
+ const knob=document.createElement('input');knob.type='range';knob.id=label.htmlFor;knob.min=0;knob.max=.85;knob.step='any';
+ knob.oninput=()=>{weight[j]=Number(knob.value);draw()};
+ const info=document.createElement('small');info.textContent=data.terms.filter(row=>row[j]!==0).length+' / '+data.y.length+' active points';
+ div.append(label,knob,info);el('sliders').append(div);
+});
+el('grid').textContent=data.grid.replace('_',' ');
+el('when').textContent=data.times[0].slice(0,10)+' · '+data.times[0].slice(11,16)+'–'+data.times.at(-1).slice(11,16);
+el('first').textContent=data.times[0].slice(11,16);el('last').textContent=data.times.at(-1).slice(11,16);
+el('restore').onclick=()=>{data.weights.forEach((v,j)=>weight[j]=v);draw()};
+el('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+draw();
+</script></html>

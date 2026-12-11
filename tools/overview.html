@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ · 全量预测点图</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;color:#173a4a;max-width:1300px;margin:0 auto;padding:22px}h1{font-size:1.6rem}label{display:inline-block;margin:0 1.4rem .4rem 0}select{padding:.4rem}#chart{height:66vh;min-height:350px}</style>
+<h1>__TITLE__ · 全量预测点图</h1>
+<p>六天历史实测与各起点的回测逐点对齐，末段为正式预测。悬停查看流量，点击图例切换曲线。</p>
+<label>网格 <select id="grid"><option value="-1">273 个网格合计</option></select></label>
+<label>时间范围 <select id="range"><option value="-1">全部时段</option></select></label><div id="chart"></div>
+<script>__PLOTLY__</script><script type="application/json" id="points">__PAYLOAD__</script><script>
+const data=JSON.parse(document.getElementById("points").textContent);
+const grid=document.getElementById("grid"), range=document.getElementById("range"), width=data.grids.length;
+data.grids.forEach((g,i)=>grid.add(new Option(g,i)));
+const colors=["#263b50","#a25c12","#8460a6","#317ba0","#b35a79","#55853f"];
+const series=data.series.map((s,i)=>{
+  const a=new Float64Array(Uint8Array.from(atob(s.matrix),c=>c.charCodeAt(0)).buffer);
+  const n=a.length/width, x=data.times.slice(s.start,s.start+n);
+  range.add(new Option(s.name,i));
+  return {a,x,n,name:s.name};
+});
+function draw(){
+  const col=Number(grid.value), selected=Number(range.value);
+  const traces=series.map((s,k)=>{
+    const y=Array.from({length:s.n},(_,i)=>{
+      const off=i*width;
+      if(col>=0)return s.a[off+col];
+      let sum=0;for(let j=0;j<width;j++)sum+=s.a[off+j];return sum;
+    });
+    const color=k===series.length-1?"#007c69":colors[k%colors.length];
+    return {name:s.name,x:s.x,y,mode:"lines+markers",line:{width:1.5,color},marker:{size:3,color}};
+  });
+  const axis={type:"date"};if(selected>=0){const x=series[selected].x;axis.range=[x[0],x[x.length-1]];}
+  Plotly.react("chart",traces,{margin:{t:48,r:20,b:55,l:75},legend:{orientation:"h",y:1.15},xaxis:axis,yaxis:{title:"流量",rangemode:"tozero"},hovermode:"x unified"},{responsive:true,displaylogo:false});
+}
+grid.onchange=range.onchange=draw;draw();
+</script></html>
